@@ -478,7 +478,7 @@ page = st.sidebar.radio(
     "Pages",
     [
         "🏠 Overview",
-        "🧊 New User: Pick 3 Movies",
+        "🧊 New User: Pick Movies",
         "👤 Existing User Recommendations",
         "🔎 Movie Explorer",
         "📊 Model Comparison",
@@ -505,7 +505,7 @@ if page == "🏠 Overview":
 This app demonstrates a completed recommender-system pipeline:
 
 - **Warm users:** collaborative filtering recommendations from EASE / Hybrid EASE+TMDb.
-- **Cold users:** onboarding-style recommendation from three selected movies using TMDb semantic embeddings.
+- **Cold users:** onboarding-style recommendation from one or more selected movies using TMDb semantic embeddings.
 - **Matrix-factor baselines:** FunkSVD for RMSE and Implicit ALS for top-K ranking.
 - **Explainability:** recommendations show franchise, director, cast, genre, and semantic similarity reasons.
         """
@@ -532,7 +532,7 @@ This app demonstrates a completed recommender-system pipeline:
     st.subheader("How to use")
     st.markdown(
         """
-1. Use **New User: Pick 3 Movies** to simulate a Netflix-style onboarding flow.
+1. Use **New User: Pick Movies** to simulate a Netflix-style onboarding flow with 1 or more liked movies.
 2. Use **Existing User Recommendations** to view precomputed EASE/Hybrid recommendations for MovieLens users.
 3. Use **Movie Explorer** to find semantically similar movies.
 4. Use dashboard pages to show model performance in your project demo.
@@ -543,10 +543,10 @@ This app demonstrates a completed recommender-system pipeline:
 # ------------------------------------------------------------
 # Page: Cold-start onboarding
 # ------------------------------------------------------------
-elif page == "🧊 New User: Pick 3 Movies":
-    st.title("🧊 New User Cold-Start: Pick 3 Movies")
+elif page == "🧊 New User: Pick Movies":
+    st.title("🧊 New User Cold-Start: Pick Movies")
     st.write(
-        "Select movies a new user likes. The app builds a semantic taste profile using TMDb metadata embeddings "
+        "Select one or more movies a new user likes. The app builds a semantic taste profile using TMDb metadata embeddings "
         "and reranks candidates by collection, director, cast, genre, popularity, rating, and year match."
     )
 
@@ -563,16 +563,19 @@ elif page == "🧊 New User: Pick 3 Movies":
     }
 
     selected = st.multiselect(
-        "Pick 3 movies the user likes",
+        "Pick one or more movies the user likes",
         options=list(id_to_label.keys()),
         format_func=lambda mid: id_to_label.get(int(mid), str(mid)),
-        max_selections=5,
+        help="Works with 1 movie, 3 movies, or many movies. More selections usually create a broader taste profile.",
     )
 
     col_a, col_b, col_c = st.columns([1, 1, 1])
     top_n = col_a.slider("Number of recommendations", 5, 50, 20, step=5)
     mode = col_b.selectbox("Rerank mode", ["balanced", "franchise", "mainstream", "hidden_gems"], index=0)
     show_selected = col_c.checkbox("Show selected movie cards", value=False)
+
+    if selected:
+        st.caption(f"Selected {len(selected)} movie(s).")
 
     if selected:
         if show_selected:
@@ -591,7 +594,7 @@ elif page == "🧊 New User: Pick 3 Movies":
             ]
             st.dataframe(rec_df[[c for c in cols if c in rec_df.columns]], use_container_width=True, hide_index=True)
 
-    st.info("Try: Avengers + Age of Ultron + Infinity War, or Casino Royale + Skyfall + Spectre.")
+    st.info("Try one movie for 'more like this', or multiple movies for a blended taste profile: Avengers + Age of Ultron + Infinity War, or Casino Royale + Skyfall + Spectre.")
 
 
 # ------------------------------------------------------------
