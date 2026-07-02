@@ -1,0 +1,56 @@
+{
+  "project": "MovieLens-25M Hybrid Recommender System",
+  "base_dir": "/workspace/ML-25",
+  "output_dir": "/workspace/ML-25/data/processed/final_hybrid_recommender",
+  "selected_physical_gpu": 4,
+  "n_users": 158792,
+  "n_items": 8000,
+  "positive_threshold": 4.0,
+  "catalog_filter": {
+    "MIN_USER_POS": 5,
+    "MIN_ITEM_POS": 20,
+    "MAX_ITEMS_BY_POP": 8000
+  },
+  "best_collaborative_model_by_val_ndcg20": "EASE",
+  "models": [
+    "Popularity_Bayesian",
+    "Cold_Genre_Bayesian",
+    "FunkSVD",
+    "ImplicitALS",
+    "EASE",
+    "Cold_TMDB_Embedding",
+    "Warm_TMDB_ContentProfile",
+    "Hybrid_EASE_TMDB"
+  ],
+  "ranking_metrics": [
+    "HR@K",
+    "Recall@K",
+    "NDCG@K",
+    "MRR@K",
+    "Coverage@K",
+    "Novelty@K"
+  ],
+  "rating_metrics": [
+    "RMSE",
+    "MAE"
+  ],
+  "artifacts": {
+    "ranking_scoreboard": "ranking_scoreboard.csv",
+    "rating_rmse_scoreboard": "rating_rmse_scoreboard.csv",
+    "user_bucket_eval": "user_bucket_eval.csv",
+    "item_stats": "item_stats.csv",
+    "content_features_all": "movie_content_features.parquet",
+    "content_catalog": "movie_content_catalog.parquet",
+    "content_embeddings_all": "movie_content_embeddings.npy",
+    "content_embeddings_catalog": "movie_content_embeddings_catalog.npy",
+    "app_users": "app_users.csv",
+    "precomputed_recs": [
+      "recs_hybrid.pkl",
+      "recs_ease.pkl",
+      "recs_warm_tmdb_contentprofile.pkl",
+      "recs_popularity_bayesian.pkl"
+    ]
+  },
+  "cold_start_story": "New user selects 3 liked movies; the system builds a TMDb semantic profile and ranks similar movies using metadata embeddings, genres, collection, director/cast and quality signals.",
+  "warm_user_story": "Warm users are recommended with collaborative filtering plus a TMDb content-profile hybrid reranker."
+}
